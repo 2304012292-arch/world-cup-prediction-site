@@ -1,0 +1,51 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import App from "../App";
+
+describe("App", () => {
+  it("renders the prediction homepage", () => {
+    render(<App />);
+
+    expect(screen.getByRole("heading", { name: "世界杯智能预测中心" })).toBeInTheDocument();
+    expect(screen.getByText("冠军概率榜")).toBeInTheDocument();
+    expect(screen.getByText("今日和即将比赛预测")).toBeInTheDocument();
+    expect(screen.getByText("预测战绩墙")).toBeInTheDocument();
+  });
+
+  it("shows upset warning details after opening a match", async () => {
+    render(<App />);
+
+    await userEvent.click(screen.getByRole("button", { name: /法国 vs 巴西/ }));
+
+    expect(screen.getByText("冷门预警")).toBeInTheDocument();
+    expect(screen.getByText(/风险等级/)).toBeInTheDocument();
+  });
+
+  it("shows model factor weights after opening a match", async () => {
+    render(<App />);
+
+    await userEvent.click(screen.getByRole("button", { name: /法国 vs 巴西/ }));
+
+    expect(screen.getByText("模型权重")).toBeInTheDocument();
+    expect(screen.getByText("球队硬实力")).toBeInTheDocument();
+  });
+
+  it("shows pre-match update checkpoints after opening a match", async () => {
+    render(<App />);
+
+    await userEvent.click(screen.getByRole("button", { name: /法国 vs 巴西/ }));
+
+    expect(screen.getByText("赛前更新节点")).toBeInTheDocument();
+    expect(screen.getByText("开球前 75 分钟")).toBeInTheDocument();
+  });
+
+  it("opens the data maintenance page from the homepage", async () => {
+    render(<App />);
+
+    await userEvent.click(screen.getByRole("button", { name: "数据维护" }));
+
+    expect(screen.getByRole("heading", { name: "预测数据配置台" })).toBeInTheDocument();
+    expect(screen.getByText("真实数据源")).toBeInTheDocument();
+  });
+});

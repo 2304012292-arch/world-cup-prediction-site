@@ -77,7 +77,7 @@ export function DataConfigPanel({ teams, onBack }: DataConfigPanelProps) {
           <div className="sourceList">
             <div>
               <strong>无需密钥</strong>
-              <span>用于比赛城市温度、湿度、降雨和风速。</span>
+              <span>已接入比赛详情页，用于温度、湿度、降雨和风速。</span>
             </div>
             <div>
               <strong>开球前 24 小时刷新</strong>

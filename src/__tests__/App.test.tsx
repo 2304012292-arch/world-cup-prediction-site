@@ -1,9 +1,31 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 
 describe("App", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function mockWeather() {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          hourly: {
+            time: ["2026-06-11T20:00"],
+            temperature_2m: [26],
+            relative_humidity_2m: [62],
+            precipitation_probability: [18],
+            wind_speed_10m: [14]
+          }
+        })
+      })
+    );
+  }
+
   it("renders the prediction homepage", () => {
     render(<App />);
 
@@ -14,6 +36,7 @@ describe("App", () => {
   });
 
   it("shows upset warning details after opening a match", async () => {
+    mockWeather();
     render(<App />);
 
     await userEvent.click(screen.getByRole("button", { name: /法国 vs 巴西/ }));
@@ -23,6 +46,7 @@ describe("App", () => {
   });
 
   it("shows model factor weights after opening a match", async () => {
+    mockWeather();
     render(<App />);
 
     await userEvent.click(screen.getByRole("button", { name: /法国 vs 巴西/ }));
@@ -32,6 +56,7 @@ describe("App", () => {
   });
 
   it("shows pre-match update checkpoints after opening a match", async () => {
+    mockWeather();
     render(<App />);
 
     await userEvent.click(screen.getByRole("button", { name: /法国 vs 巴西/ }));

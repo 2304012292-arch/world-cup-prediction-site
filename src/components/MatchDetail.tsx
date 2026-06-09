@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { formatKickoff } from "../domain/schedule";
 import { evaluatePlayer } from "../domain/playerEvaluation";
-import type { Match, MatchPrediction, Player, Team, Venue } from "../domain/types";
+import type { Match, MatchPrediction, MatchWeather, Player, Team, Venue } from "../domain/types";
+import { fetchVenueWeather, getFallbackWeather } from "../services/weatherService";
 import { FanPredictionPanel } from "./FanPredictionPanel";
 import { PlayerFormCard } from "./PlayerFormCard";
 import { StatBar } from "./StatBar";
@@ -15,8 +17,31 @@ interface MatchDetailProps {
 }
 
 export function MatchDetail({ match, teams, venue, prediction, players, onBack }: MatchDetailProps) {
+  const [weather, setWeather] = useState<MatchWeather>(getFallbackWeather());
+  const [weatherSource, setWeatherSource] = useState<"loading" | "live" | "fallback">("loading");
   const home = teams.find((team) => team.id === match.homeTeamId);
   const away = teams.find((team) => team.id === match.awayTeamId);
+
+  useEffect(() => {
+    let cancelled = false;
+    setWeather(getFallbackWeather());
+    setWeatherSource("loading");
+
+    if (!venue) {
+      setWeatherSource("fallback");
+      return;
+    }
+
+    fetchVenueWeather(venue, match.kickoff).then((nextWeather) => {
+      if (cancelled) return;
+      setWeather(nextWeather);
+      setWeatherSource(nextWeather.impactSummary.includes("默认") ? "fallback" : "live");
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [match.kickoff, venue]);
 
   if (!home || !away) return null;
 
@@ -137,25 +162,25 @@ export function MatchDetail({ match, teams, venue, prediction, players, onBack }
             <h2>比赛条件影响</h2>
           </div>
           <div className="weatherVerdict">
-            <span>环境倾向</span>
+            <span>环境倾向 · {weatherSource === "live" ? "实时天气" : weatherSource === "loading" ? "读取中" : "默认评估"}</span>
             <strong>{weatherEdge}小幅有利</strong>
-            <p>湿度中等，节奏影响有限；雨战风险不高。</p>
+            <p>{weather.impactSummary}</p>
           </div>
           <div className="weatherGrid">
             <div>
-              <strong>24°C</strong>
+              <strong>{Math.round(weather.temperatureC)}°C</strong>
               <span>预计温度</span>
             </div>
             <div>
-              <strong>55%</strong>
+              <strong>{Math.round(weather.humidityPercent)}%</strong>
               <span>湿度</span>
             </div>
             <div>
-              <strong>20%</strong>
+              <strong>{Math.round(weather.precipitationProbability)}%</strong>
               <span>降雨概率</span>
             </div>
             <div>
-              <strong>12km/h</strong>
+              <strong>{Math.round(weather.windKmh)}km/h</strong>
               <span>风速</span>
             </div>
           </div>

@@ -1,18 +1,38 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChampionBoard } from "./components/ChampionBoard";
 import { DataConfigPanel } from "./components/DataConfigPanel";
 import { MatchDetail } from "./components/MatchDetail";
 import { MatchList } from "./components/MatchList";
 import { TrustWall } from "./components/TrustWall";
-import { championPredictions, matches, matchPredictions, players, predictionRecords, teams, venues } from "./data/seedData";
+import { championPredictions, matchPredictions, predictionRecords, venues } from "./data/seedData";
 import { buildMatchPrediction } from "./domain/predictionEngine";
+import type { FootballDataSnapshot } from "./domain/types";
+import { getSeedFootballDataSnapshot, loadFootballDataSnapshot } from "./services/footballDataService";
 
 export default function App() {
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [showConfig, setShowConfig] = useState(false);
+  const [snapshot, setSnapshot] = useState<FootballDataSnapshot>(getSeedFootballDataSnapshot());
+  const [dataSource, setDataSource] = useState<"本地数据" | "真实赛程">("本地数据");
+  const { teams, matches, players } = snapshot;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    loadFootballDataSnapshot().then((nextSnapshot) => {
+      if (cancelled) return;
+      setSnapshot(nextSnapshot);
+      setDataSource(nextSnapshot.matches.some((match) => match.id !== "m1") ? "真实赛程" : "本地数据");
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const generatedPredictions = useMemo(
     () => matches.map((match) => matchPredictions.find((prediction) => prediction.matchId === match.id) ?? buildMatchPrediction(match, teams, players)),
-    []
+    [matches, players, teams]
   );
   const selectedMatch = matches.find((match) => match.id === selectedMatchId);
 
@@ -43,7 +63,8 @@ export default function App() {
         </div>
         <div className="nextMatchBadge">
           <span>下一场焦点战</span>
-          <strong>6/11 20:00 法国 vs 巴西</strong>
+          <strong>{matches[0] ? `${new Date(matches[0].kickoff).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })} ${teams.find((team) => team.id === matches[0].homeTeamId)?.name ?? "主队"} vs ${teams.find((team) => team.id === matches[0].awayTeamId)?.name ?? "客队"}` : "等待赛程"}</strong>
+          <small>数据源：{dataSource}</small>
           <button onClick={() => setShowConfig(true)}>数据维护</button>
         </div>
       </header>

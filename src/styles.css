@@ -119,6 +119,10 @@ p {
   font-size: 13px;
 }
 
+.nextMatchBadge small {
+  color: #d8ede3;
+}
+
 .nextMatchBadge button {
   width: fit-content;
   border: 1px solid rgba(255, 232, 170, 0.42);

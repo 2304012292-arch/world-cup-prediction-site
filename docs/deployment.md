@@ -57,6 +57,7 @@ Build output directory: dist
 API_FOOTBALL_KEY=
 FOOTBALL_DATA_KEY=
 ODDS_API_KEY=
+THESPORTSDB_API_KEY=
 PUBLIC_SITE_URL=
 ```
 
@@ -85,11 +86,12 @@ npm run build
 ## 后续真实数据接入顺序
 
 1. Open-Meteo 天气已接入比赛详情页。
-2. 接足球赛程和比赛结果。
-3. 接伤停和首发阵容。
-4. 接球员近 3 场状态。
-5. 接赔率或市场概率做小比例校准。
-6. 加服务器缓存，避免免费 API 额度被刷爆。
+2. TheSportsDB 世界杯赛程代理已预留，默认可用测试 Key `3`。
+3. 接足球比赛结果。
+4. 接伤停和首发阵容。
+5. 接球员近 3 场状态。
+6. 接赔率或市场概率做小比例校准。
+7. 加服务器缓存，避免免费 API 额度被刷爆。
 
 ## API 代理骨架
 
@@ -105,7 +107,7 @@ api/football-snapshot.ts
 /api/football-snapshot
 ```
 
-如果请求失败或返回结构不完整，会自动回退本地种子数据。正式接 API-FOOTBALL 时，把 `API_FOOTBALL_KEY` 配到部署平台环境变量里，然后在这个代理文件中转换真实接口数据。
+如果请求失败或返回结构不完整，会自动回退本地种子数据。当前代理优先尝试 TheSportsDB 世界杯赛程。正式接 API-FOOTBALL 时，把 `API_FOOTBALL_KEY` 配到部署平台环境变量里，然后在这个代理文件中转换真实接口数据。
 
 ## 参考官方文档
 

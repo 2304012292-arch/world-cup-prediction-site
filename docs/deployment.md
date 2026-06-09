@@ -91,6 +91,22 @@ npm run build
 5. 接赔率或市场概率做小比例校准。
 6. 加服务器缓存，避免免费 API 额度被刷爆。
 
+## API 代理骨架
+
+项目已经预留：
+
+```text
+api/football-snapshot.ts
+```
+
+前端会优先请求：
+
+```text
+/api/football-snapshot
+```
+
+如果请求失败或返回结构不完整，会自动回退本地种子数据。正式接 API-FOOTBALL 时，把 `API_FOOTBALL_KEY` 配到部署平台环境变量里，然后在这个代理文件中转换真实接口数据。
+
 ## 参考官方文档
 
 - Vite 静态部署：https://vite.dev/guide/static-deploy.html

@@ -1,0 +1,10 @@
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/football-snapshot.ts": {
+      "maxDuration": 10
+    }
+  }
+}

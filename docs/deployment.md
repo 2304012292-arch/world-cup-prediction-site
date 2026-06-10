@@ -35,6 +35,20 @@ Output Directory: dist
 
 后续如果接 API-FOOTBALL，密钥应放在 Vercel 的 Environment Variables 里，再通过服务端接口读取。
 
+项目已包含 `vercel.json`，导入 Vercel 后通常会自动识别：
+
+```text
+framework: vite
+buildCommand: npm run build
+outputDirectory: dist
+```
+
+`api/football-snapshot.ts` 会作为 Vercel Serverless Function 暴露为：
+
+```text
+/api/football-snapshot
+```
+
 ## Cloudflare Pages
 
 适合静态站和后续 Cloudflare Workers/Pages Functions 扩展。

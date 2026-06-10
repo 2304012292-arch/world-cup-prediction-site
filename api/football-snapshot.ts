@@ -1,5 +1,11 @@
 import type { FootballDataSnapshot } from "../shared/footballData";
 
+interface VercelResponseLike {
+  setHeader(name: string, value: string): void;
+  status(code: number): VercelResponseLike;
+  json(body: unknown): void;
+}
+
 const fallbackSnapshot: FootballDataSnapshot = {
   teams: [],
   matches: [],
@@ -68,12 +74,24 @@ async function loadTheSportsDbSnapshot(): Promise<FootballDataSnapshot> {
   };
 }
 
-export default async function handler() {
+async function buildSnapshotResponse() {
   const snapshot = await loadTheSportsDbSnapshot();
 
   if (snapshot.matches.length > 0) {
-    return jsonResponse(200, snapshot);
+    return { status: 200, body: snapshot };
   }
 
-  return jsonResponse(200, fallbackSnapshot);
+  return { status: 200, body: fallbackSnapshot };
+}
+
+export default async function handler(_request?: unknown, response?: VercelResponseLike) {
+  const result = await buildSnapshotResponse();
+
+  if (response) {
+    response.setHeader("cache-control", "s-maxage=300, stale-while-revalidate=600");
+    response.status(result.status).json(result.body);
+    return;
+  }
+
+  return jsonResponse(result.status, result.body);
 }

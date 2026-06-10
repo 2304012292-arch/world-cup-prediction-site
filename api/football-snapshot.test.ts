@@ -22,6 +22,9 @@ describe("football-snapshot API", () => {
     );
 
     const response = await handler();
+    if (!response) {
+      throw new Error("Expected handler to return a Response in direct-call mode");
+    }
     const snapshot = await response.json();
 
     expect(snapshot.matches[0].homeTeamId).toBe("mexico");

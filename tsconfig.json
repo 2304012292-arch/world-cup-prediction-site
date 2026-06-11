@@ -16,6 +16,6 @@
     "noEmit": true,
     "jsx": "react-jsx"
   },
-  "include": ["src", "shared", "api"],
+  "include": ["src", "shared", "api", "functions"],
   "references": []
 }

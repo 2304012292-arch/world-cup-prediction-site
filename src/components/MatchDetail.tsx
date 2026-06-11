@@ -143,18 +143,6 @@ export function MatchDetail({ match, teams, venue, prediction, players, onBack }
         </div>
       </section>
 
-      <section className="panel insightPanel">
-        <div className="sectionTitle">
-          <p className="eyebrow dark">模型解释</p>
-          <h2>三条核心理由</h2>
-        </div>
-        <ol className="reasonList">
-          {(prediction?.reasons ?? ["预测生成中", "等待赛前阵容", "等待天气更新"]).map((reason) => (
-            <li key={reason}>{reason}</li>
-          ))}
-        </ol>
-      </section>
-
       <section className="detailSplit">
         <article className="panel">
           <div className="sectionTitle">

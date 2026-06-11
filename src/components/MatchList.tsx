@@ -36,14 +36,19 @@ export function MatchList({ matches, teams, venues, predictions, onSelectMatch }
 
             return (
               <button className="matchCard" key={match.id} onClick={() => onSelectMatch(match.id)}>
-                <div>
+                <div className="matchInfo">
                   <p className="matchTime">
                     {formatKickoff(match.kickoff)} · {venue?.city}
                   </p>
                   <strong>
                     {home.name} vs {away.name}
                   </strong>
-                  <p>{prediction?.reasons[0] ?? "赛前预测正在生成"}</p>
+                  <p>开赛前持续更新，点开查看详情</p>
+                </div>
+                <div className="scorePick">
+                  <span>推荐比分</span>
+                  <strong>{prediction?.recommendedScore ?? "待定"}</strong>
+                  <em>信心 {prediction?.confidence ?? "-"}%</em>
                 </div>
                 <div className="probabilityStrip">
                   <span>胜 {prediction?.homeWin ?? "-"}%</span>
